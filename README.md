@@ -32,7 +32,7 @@ The shared module is staged under `build/<preset>/stage/Managers/`.
 
 Requirements:
 
-- CMake 3.16+
+- CMake 3.25+
 - A desktop C++ toolchain
 - CK2 and VxMath, automatically detected from the NeMo2 source tree
 - A Virtools SDK supplied through `VIRTOOLS_SDK_PATH`, or fetched with `VIRTOOLS_SDK_FETCH_FROM_GIT=ON`, when sibling projects are unavailable
