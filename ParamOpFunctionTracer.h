@@ -14,7 +14,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <map>
 
 #if defined(_WIN32) || defined(WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -24,6 +23,7 @@
 #endif
 
 #include "CKAll.h"
+#include "XNHashTable.h"
 
 #ifndef PARAMOP_TRACE_ENABLED
 #if defined(_DEBUG)
@@ -58,9 +58,17 @@ namespace ParamOpTrace
         return buf;
     }
 
-    inline std::map<CK_PARAMETEROPERATION, OpFuncMeta> &Registry()
+    struct OperationHash
     {
-        static std::map<CK_PARAMETEROPERATION, OpFuncMeta> reg;
+        int operator()(CK_PARAMETEROPERATION operation) const
+        {
+            return XHashPointerValue(reinterpret_cast<const void *>(operation));
+        }
+    };
+
+    inline XNHashTable<OpFuncMeta, CK_PARAMETEROPERATION, OperationHash> &Registry()
+    {
+        static XNHashTable<OpFuncMeta, CK_PARAMETEROPERATION, OperationHash> reg;
         return reg;
     }
 
@@ -71,10 +79,7 @@ namespace ParamOpTrace
 
     inline const OpFuncMeta *FindMeta(CK_PARAMETEROPERATION thunk)
     {
-        std::map<CK_PARAMETEROPERATION, OpFuncMeta>::iterator it = Registry().find(thunk);
-        if (it == Registry().end())
-            return 0;
-        return &it->second;
+        return Registry().FindPtr(thunk);
     }
 
     inline int EnvDisablesTrace()
